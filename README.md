@@ -4,7 +4,7 @@ Which indigenous West African flours can partly replace wheat to improve protein
 quality, fibre and bioavailable iron and zinc, while the blend can still be baked?
 
 This repository answers that from public food composition data. It is being built
-in stages. **Stages 1 (data pipeline) and 2 (exploration) are done. Stages 3 to 8 are not started.**
+in stages. **Stages 1 (data pipeline), 2 (exploration) and 3 (nutrition science layer) are done. Stages 4 to 8 are not started.**
 
 ## Run
 
@@ -13,6 +13,7 @@ pip install -e ".[dev]"
 python -m flourblend.download    # fetches the sources, writes data/raw/SOURCES.json
 python -m flourblend.pipeline    # Stage 1: writes data/processed/
 python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv and reports/figures/
+python -m flourblend.nutrition   # Stage 3: molar ratios, amino acid scores, nutrient density, blends
 pytest
 ```
 
@@ -43,7 +44,8 @@ src/flourblend/      the package
   validate.py        range, sum-of-proximates and consistency checks
   pipeline.py        runs all of the above (Stage 1)
   explore.py         Stage 2: PCA, clustering with stability, shortlist
-  figures.py         Stage 2 figures
+  nutrition.py       Stage 3: reference values, molar ratios, amino acid score, blends
+  figures.py         figures for Stages 2 and 3
 data/reference/      hand-written tables: match rules, tagname crosswalk
 data/raw/            downloads (not committed)
 data/processed/      outputs (not committed)
@@ -67,6 +69,15 @@ protein- and mineral-dense seeds, the other from storage seeds to fresh fruit
 and tuber tissue. Only a two-group split of the foods is stable under
 resampling. Fifteen species are shortlisted, three per food category, by a
 written rule. `docs/stage2_decisions.md` gives the rule and what it costs.
+
+## What Stage 3 found
+
+Lysine limits every cereal, and the oilseeds are short of it too; only pulses
+lift a cereal's amino acid score to 1 (soya bean at about 25%, cowpea at about 40%
+of the blend). The flours that most improve phytate:zinc and phytate:iron (melon
+seeds, fermented locust bean) add little to protein quality. That conflict is what
+Stage 4 has to resolve. Every reference value and its source is in
+`docs/stage3_decisions.md`.
 
 ## Citation of the data
 

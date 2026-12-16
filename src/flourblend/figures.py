@@ -209,3 +209,109 @@ def cluster_figure(profile, counts, stability, cluster_names):
     for letter, axis, dx, dy in (("a", ax, -0.62, 1.085), ("b", bx, -0.72, 1.2), ("c", cx, -0.72, 1.04)):
         axis.text(dx, dy, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
     return fig
+
+
+# ---------------------------------------------------------------- Stage 3
+
+def food_profile(table, wheat_label="White wheat flour"):
+    """One row per food, four panels: amino acid score, phytate:iron and phytate:zinc
+    molar ratios, and nutrient density relative to energy.
+
+    table  DataFrame indexed by display name in drawing order, with columns category,
+           aas, limiting, phytate_fe, phytate_zn, phytate_bracketed, nds_rel
+    """
+    fig, axes = plt.subplots(1, 4, figsize=(7.2, 4.2), sharey=True,
+                             gridspec_kw={"width_ratios": [1, 1.15, 1.15, 1]})
+    rows = np.arange(len(table))
+    colors = [GROUP_COLOR.get(c, "black") for c in table["category"]]
+    markers = [GROUP_MARKER.get(c, "o") for c in table["category"]]
+
+    def dots(ax, values, hollow=None):
+        for y, v, col, mk, h in zip(rows, values, colors, markers,
+                                    hollow if hollow is not None else [False] * len(rows)):
+            if np.isnan(v):
+                ax.text(0.03, y, "n.d.", transform=ax.get_yaxis_transform(), va="center", fontsize=7, color=GREY)
+                continue
+            ax.scatter([v], [y], s=26, marker=mk, color="white" if h else col, edgecolors=col,
+                       linewidths=1.0, zorder=3)
+
+    # amino acid score
+    ax = axes[0]
+    ax.axvline(1.0, color=GREY, lw=0.8, ls=(0, (4, 2)))
+    dots(ax, table["aas"].to_numpy(dtype=float))
+    for y, v, lim in zip(rows, table["aas"], table["limiting"]):
+        if not np.isnan(v):
+            ax.text(v + 0.06, y, lim, va="center", fontsize=7, color=GREY)
+    ax.set_xlim(0, 1.75)
+    ax.set_xticks([0, 0.5, 1, 1.5])
+    ax.set_title("Amino acid score\n(older child, adult)")
+
+    # phytate molar ratios on log axes; zeros drawn at a labelled floor
+    for ax, col, limits, title in ((axes[1], "phytate_fe", (0.4, 1.0), "Phytate:iron\n(molar)"),
+                                   (axes[2], "phytate_zn", (5.0, 15.0), "Phytate:zinc\n(molar)")):
+        values = table[col].to_numpy(dtype=float)
+        floor = 0.05 if col == "phytate_fe" else 0.5
+        shown = np.where(values == 0, floor, values)
+        ax.set_xscale("log")
+        ax.axvspan(1e-3, limits[0], color="#E8F1E8", zorder=0)
+        ax.axvspan(limits[0], limits[1], color="#F4F4E6", zorder=0)
+        for x in limits:
+            ax.axvline(x, color=GREY, lw=0.6)
+        dots(ax, shown, hollow=table["phytate_bracketed"].to_numpy())
+        top = 90 if col == "phytate_zn" else 40
+        ticks = [floor, 0.4, 1, 10] if col == "phytate_fe" else [floor, 5, 15, 50]
+        ax.set_xlim(floor * 0.45, top)
+        ax.set_xticks(ticks)
+        ax.set_xticklabels(["0"] + [f"{t:g}" for t in ticks[1:]])
+        ax.minorticks_off()
+        ax.set_title(title)
+    axes[1].text(0.2, -0.95, "better", fontsize=7, color=GREY, ha="center")
+    axes[2].text(2.0, -0.95, "better", fontsize=7, color=GREY, ha="center")
+
+    # nutrient density relative to energy
+    ax = axes[3]
+    ax.axvline(1.0, color=GREY, lw=0.8, ls=(0, (4, 2)))
+    dots(ax, table["nds_rel"].to_numpy(dtype=float))
+    ax.set_xlim(0, 3.4)
+    ax.set_xticks([0, 1, 2, 3])
+    ax.set_title("Nutrient density\nper 100 kcal")
+
+    axes[0].set_yticks(rows)
+    axes[0].set_yticklabels(table.index)
+    axes[0].set_ylim(len(rows) - 0.4, -1.3)
+    for ax in axes[1:]:
+        ax.tick_params(left=False)
+    for ax in axes:
+        ax.margins(y=0.02)
+    fig.subplots_adjust(wspace=0.12)
+    return fig
+
+
+def blend_curves(lines, bases, partners, names, partner_style, cap=0.40):
+    """Amino acid score against the partner's share, one panel per base flour."""
+    fig, axes = plt.subplots(1, len(bases), figsize=(7.2, 2.9), sharey=True)
+    for ax, base in zip(axes, bases):
+        ax.axhline(1.0, color=GREY, lw=0.8, ls=(0, (4, 2)))
+        if base == "01_043":
+            ax.axvspan(cap * 100, 52, color="#EFEFEF", zorder=0)
+            ax.text(46, 0.33, "wheat\n< 60%", fontsize=7, color=GREY, ha="center", va="bottom")
+        for partner in partners:
+            g = lines[(lines["base"] == base) & (lines["partner"] == partner)].dropna(subset=["aas"])
+            if g.empty:
+                continue
+            color, marker = partner_style[partner]
+            ax.plot(g["partner_share"] * 100, g["aas"], color=color, lw=1.2, marker=marker, ms=3.2,
+                    markerfacecolor=color if marker in ("o", "^") else "white", markeredgewidth=0.9)
+        ax.set_title(names[base])
+        ax.set_xlim(-2, 52)
+        ax.set_xticks([0, 20, 40])
+        ax.set_ylim(0.3, 1.38)
+    axes[0].set_ylabel("Amino acid score\n(lysine limiting throughout)")
+    fig.supxlabel("Partner flour, % of blend dry matter", fontsize=9, y=0.0)
+    handles = [plt.Line2D([], [], color=c, marker=m, ms=4, lw=1.2,
+                          markerfacecolor=c if m in ("o", "^") else "white", markeredgewidth=0.9)
+               for c, m in (partner_style[p] for p in partners)]
+    fig.legend(handles, [names[p] for p in partners], loc="lower center", ncol=len(partners),
+               bbox_to_anchor=(0.5, -0.12), handletextpad=0.3, columnspacing=1.2)
+    fig.subplots_adjust(wspace=0.1)
+    return fig
