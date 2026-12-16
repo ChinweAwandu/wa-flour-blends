@@ -315,3 +315,104 @@ def blend_curves(lines, bases, partners, names, partner_style, cap=0.40):
                bbox_to_anchor=(0.5, -0.12), handletextpad=0.3, columnspacing=1.2)
     fig.subplots_adjust(wspace=0.1)
     return fig
+
+
+# ---------------------------------------------------------------- Stage 4
+
+def pareto_figure(front, along, wheat, picks, names, style):
+    """(a) the Pareto front: quality-adjusted protein against the phytate index, coloured
+    by fibre; (b) the protein-best blend's composition as the phytate cap tightens."""
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 3.6), gridspec_kw={"width_ratios": [1.2, 1]})
+    pts = ax.scatter(front["mineral_index"], front["qap"], c=front["fibre"], cmap="viridis", s=12,
+                     linewidths=0, zorder=2)
+    ax.scatter([wheat["mineral_index"]], [wheat["qap"]], s=36, marker="s", color="black", zorder=3)
+    ax.annotate("100% wheat", xy=(wheat["mineral_index"], wheat["qap"]), xytext=(-8, 4),
+                textcoords="offset points", ha="right", fontsize=8)
+    offsets = {"A": (2, -13), "B": (8, -12), "C": (-12, 9), "D": (9, 7)}
+    for label, idx in picks.items():
+        b = front.loc[idx]
+        ax.scatter([b["mineral_index"]], [b["qap"]], s=46, facecolors="none", edgecolors="black", linewidths=1.0, zorder=4)
+        ax.annotate(label, xy=(b["mineral_index"], b["qap"]), xytext=offsets[label], textcoords="offset points",
+                    fontsize=9, fontweight="bold", ha="center", va="center")
+    ax.set_xlabel("Phytate index (1 = wheat flour; lower is better)")
+    ax.set_ylabel("Quality-adjusted protein\n(g per 100 g dry matter)")
+    ax.set_xlim(0.2, 1.06)
+    ax.set_ylim(0, 22)
+    bar = fig.colorbar(pts, ax=ax, fraction=0.05, pad=0.02)
+    bar.set_label("Fibre, g per 100 g dry matter", fontsize=8)
+    bar.ax.tick_params(labelsize=7)
+    bar.outline.set_visible(False)
+    ax.set_title("Protein quality falls as phytate is pushed down")
+
+    xc = [col for col in along.columns if col.startswith("x_") and along[col].max() > 0.001]
+    order = ["x_01_043"] + [col for col in xc if col != "x_01_043"]
+    stack = along[order].to_numpy().T * 100
+    bx.stackplot(along["mineral_cap"], stack, colors=[style[col[2:]] for col in order],
+                 labels=[names[col[2:]] for col in order], linewidth=0.3, edgecolor="white")
+    bx.set_xlim(along["mineral_cap"].max(), along["mineral_cap"].min())     # tighter cap to the right
+    bx.set_ylim(0, 100)
+    bx.set_xlabel("Phytate index cap (tighter to the right)")
+    bx.set_ylabel("Share of blend dry matter, %")
+    bx.legend(loc="upper center", bbox_to_anchor=(0.45, -0.24), fontsize=7, ncol=2, handlelength=1.0,
+              columnspacing=0.8, borderaxespad=0)
+    bx.set_title("Locust bean replaces soya\nas the cap tightens")
+    for letter, axis, dx in (("a", ax, -0.3), ("b", bx, -0.3)):
+        axis.text(dx, 1.08, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
+    fig.subplots_adjust(wspace=0.6)
+    return fig
+
+
+def weight_map(sweep, families, front, picks, names, style, top=5):
+    """(a) which family of blends wins at each weight vector, on the weight triangle;
+    (b) composition of blends A to D."""
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 3.6), gridspec_kw={"width_ratios": [1.15, 1]})
+    leading = list(families["family"].head(top))
+    palette = ["#0072B2", "#009E73", "#E69F00", "#CC79A7", "#D55E00"]
+    markers = ["o", "s", "^", "D", "v"]
+    h = np.sqrt(3) / 2
+    xy = lambda wp, wf, wm: (wf + wm / 2, wm * h)
+    ax.plot([0, 1, 0.5, 0], [0, 0, h, 0], color=GREY, lw=0.8)
+    for k, fam in enumerate(leading + ["other"]):
+        rows = sweep[sweep["family"] == fam] if fam != "other" else sweep[~sweep["family"].isin(leading)]
+        if rows.empty:
+            continue
+        px, py = xy(rows["w_protein"], rows["w_fibre"], rows["w_mineral"])
+        share = len(rows) / len(sweep)
+        label = f"{fam.replace('Locust bean, fermented', 'Locust bean').replace('Cowpea, black', 'Cowpea')} ({share:.0%})"
+        if fam == "other":
+            ax.scatter(px, py, s=16, marker="x", color=GREY, linewidths=0.8, label=label)
+        else:
+            ax.scatter(px, py, s=18, marker=markers[k], color=palette[k], linewidths=0, label=label)
+    ax.text(-0.03, -0.05, "Protein\nquality", ha="center", va="top", fontsize=8)
+    ax.text(1.03, -0.05, "Fibre", ha="center", va="top", fontsize=8)
+    ax.text(0.5, h + 0.04, "Phytate index", ha="center", va="bottom", fontsize=8)
+    ax.set_xlim(-0.12, 1.12)
+    ax.set_ylim(-0.17, h + 0.12)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), fontsize=7, ncol=1, handletextpad=0.3,
+              borderaxespad=0, title="Winning family (share of weights)", title_fontsize=7)
+    ax.set_title("Each corner puts all weight on one objective", fontsize=9, loc="center", pad=8)
+
+    xc = [col for col in front.columns if col.startswith("x_")]
+    labels = list(picks)
+    left = np.zeros(len(labels))
+    used = [col for col in xc if any(front.loc[picks[l], col] > 0.0005 for l in labels)]
+    order = ["x_01_043"] + [col for col in used if col != "x_01_043"]
+    for col in order:
+        vals = np.array([front.loc[picks[l], col] * 100 for l in labels])
+        bx.barh(range(len(labels)), vals, left=left, color=style[col[2:]], edgecolor="white", linewidth=0.4,
+                label=names[col[2:]], height=0.62)
+        left += vals
+    bx.set_yticks(range(len(labels)))
+    bx.set_yticklabels(labels, fontweight="bold")
+    bx.invert_yaxis()
+    bx.set_xlim(0, 100)
+    bx.set_xlabel("Share of blend dry matter, %")
+    bx.legend(loc="upper center", bbox_to_anchor=(0.45, -0.22), fontsize=7, ncol=2, handlelength=1.0,
+              columnspacing=0.8, borderaxespad=0)
+    bx.set_title("Blends A to D", fontsize=9)
+    for letter, axis, dx, dy in (("a", ax, -0.06, 1.1), ("b", bx, -0.12, 1.06)):
+        axis.text(dx, dy, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
+    fig.subplots_adjust(wspace=0.3)
+    return fig

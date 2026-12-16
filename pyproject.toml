@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Composition data pipeline and blend optimisation for West African composite flours"
 authors = [{ name = "Chinwendu Favour Awandu" }]
 requires-python = ">=3.10"
-dependencies = ["pandas>=2.0", "openpyxl>=3.1", "numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4", "matplotlib>=3.8"]
+dependencies = ["pandas>=2.0", "openpyxl>=3.1", "numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4", "matplotlib>=3.8", "pulp>=2.8,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

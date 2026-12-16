@@ -4,16 +4,18 @@ Which indigenous West African flours can partly replace wheat to improve protein
 quality, fibre and bioavailable iron and zinc, while the blend can still be baked?
 
 This repository answers that from public food composition data. It is being built
-in stages. **Stages 1 (data pipeline), 2 (exploration) and 3 (nutrition science layer) are done. Stages 4 to 8 are not started.**
+in stages. **Stages 1 to 4 (data pipeline, exploration, nutrition science layer, optimisation) are done. Stages 5 to 8 are not started.**
 
 ## Run
 
 ```bash
+pip install -r requirements-lock.txt   # the exact versions behind every result
 pip install -e ".[dev]"
 python -m flourblend.download    # fetches the sources, writes data/raw/SOURCES.json
 python -m flourblend.pipeline    # Stage 1: writes data/processed/
 python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv and reports/figures/
 python -m flourblend.nutrition   # Stage 3: molar ratios, amino acid scores, nutrient density, blends
+python -m flourblend.optimise    # Stage 4: linear programme, Pareto front, weight sweep
 pytest
 ```
 
@@ -45,7 +47,8 @@ src/flourblend/      the package
   pipeline.py        runs all of the above (Stage 1)
   explore.py         Stage 2: PCA, clustering with stability, shortlist
   nutrition.py       Stage 3: reference values, molar ratios, amino acid score, blends
-  figures.py         figures for Stages 2 and 3
+  optimise.py        Stage 4: PuLP model, epsilon-constraint front, weight sweep
+  figures.py         figures for Stages 2 to 4
 data/reference/      hand-written tables: match rules, tagname crosswalk
 data/raw/            downloads (not committed)
 data/processed/      outputs (not committed)
@@ -78,6 +81,17 @@ of the blend). The flours that most improve phytate:zinc and phytate:iron (melon
 seeds, fermented locust bean) add little to protein quality. That conflict is what
 Stage 4 has to resolve. Every reference value and its source is in
 `docs/stage3_decisions.md`.
+
+## What Stage 4 found
+
+With wheat held at 60% or more, the optimiser always uses exactly 60%. The 255
+Pareto-optimal blends are built mostly from soya bean, fermented locust bean,
+black cowpea and egusi melon seed. A blend containing soya bean wins 93.9% of
+weightings of the three objectives, and the most-supported single blend (60%
+wheat, 25% soya, 11.7% cowpea, 3.3% locust bean) more than triples
+quality-adjusted protein (+239.3%) and fibre (+268.2%) against 100% wheat.
+Neither pearl millet nor African star apple is on the front.
+`docs/stage4_decisions.md` has the model, the front and the caveats.
 
 ## Citation of the data
 
