@@ -1,0 +1,88 @@
+group,sci_pattern,name_pattern,usda_source,usda_description,quality,note
+01,Triticum,"flour, white, unfortified",sr_legacy,"Wheat flour, white, all-purpose, unenriched",A,Same commodity and refinement. Unfortified on both sides.
+01,Triticum,"flour, white, fortified",sr_legacy,"Wheat flour, white, all-purpose, unenriched",B,The WAFCT item is fortified. Use this match only for amino acids which fortification does not change.
+01,Triticum,wholemeal,sr_legacy,"Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",A,Wholemeal flour on both sides.
+01,Triticum,bran,sr_legacy,"Wheat bran, crude",A,
+01,Triticum,whole grains,sr_legacy,"Wheat, hard red winter",B,WAFCT does not state the wheat class. Hard red winter is used as a common bread wheat.
+01,Pennisetum,flour,sr_legacy,Millet flour,C,"USDA gives no species for its millet flour, and its whole millet is proso millet (Panicum miliaceum). Pearl millet is Pennisetum glaucum, a different genus of the grass family. Proxy only."
+01,Pennisetum,.,sr_legacy,"Millet, raw",C,"The USDA item is proso millet (Panicum miliaceum). Pearl millet is Pennisetum glaucum, a different genus of the grass family. Proxy only."
+01,Sorghum,flour,sr_legacy,"Sorghum flour, whole-grain",B,The WAFCT flour is degermed. The USDA refined sorghum flour has no amino acids so the whole-grain flour is used.
+01,Sorghum,.,sr_legacy,Sorghum grain,A,
+01,Digitaria,.,foundation,"Fonio, grain, dry, raw",B,USDA does not state the species or whether the grain is decorticated. USDA reports no amino acids for fonio.
+01,Zea mays,yellow.*(grit|sifted|refined|decorticated),sr_legacy,"Cornmeal, degermed, unenriched, yellow",B,Refined maize products matched to degermed cornmeal. Degree of refinement differs.
+01,Zea mays,grit|sifted|refined|decorticated,sr_legacy,"Cornmeal, degermed, unenriched, white",B,Refined maize products matched to degermed cornmeal. Degree of refinement differs.
+01,Zea mays,"yellow, meal, whole",sr_legacy,"Cornmeal, whole-grain, yellow",A,
+01,Zea mays,"meal, whole",sr_legacy,"Cornmeal, whole-grain, white",A,
+01,Zea mays,yellow.*whole kernel,sr_legacy,"Corn grain, yellow",A,
+01,Zea mays,white.*whole kernel,sr_legacy,"Corn grain, white",A,
+01,Zea mays,whole kernel,sr_legacy,"Corn grain, white",B,Kernel colour is not stated for these local varieties.
+01,Oryza,flour,sr_legacy,"Rice flour, white, unenriched",A,
+01,Oryza glaberrima,hulled,sr_legacy,"Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",C,African rice (Oryza glaberrima) matched to Asian rice (Oryza sativa). Same genus.
+01,Oryza glaberrima,.,sr_legacy,"Rice, white, long-grain, regular, raw, unenriched",C,African rice (Oryza glaberrima) matched to Asian rice (Oryza sativa). Same genus.
+01,Oryza,brown,sr_legacy,"Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",B,Grain length is not stated in WAFCT.
+01,Oryza,.,sr_legacy,"Rice, white, long-grain, regular, raw, unenriched",B,Grain length is not stated in WAFCT.
+01,Avena,.,sr_legacy,Oats (Includes foods for USDA's Food Distribution Program),B,Rolled oats matched to whole oat grain.
+01,Eragrostis,.,sr_legacy,"Teff, uncooked",A,
+02,.,tiger nut,,,none,"No tiger nut in USDA Foundation Foods or SR Legacy. The WAFCT file gives the scientific name as Colocasia esculenta, which is taro. Tiger nut is usually Cyperus esculentus, so this looks like an error in the source file. We keep the source text unchanged."
+02,Manihot,"tuber, (white|yellow) flesh, raw",sr_legacy,"Cassava, raw",A,
+02,Manihot,.,sr_legacy,"Cassava, raw",B,"Dried, milled or fermented cassava matched to the raw tuber. Same species, different processing."
+02,Dioscorea,flour,sr_legacy,"Yam, raw",B,Yam flour matched to the raw tuber.
+02,Dioscorea spp,raw,sr_legacy,"Yam, raw",A,
+02,Dioscorea,.,sr_legacy,"Yam, raw",B,WAFCT names the yam species. USDA gives Dioscorea spp. only.
+02,Colocasia,raw,sr_legacy,"Taro, raw",A,
+02,Colocasia,.,sr_legacy,"Taro, raw",B,Processed taro matched to the raw corm.
+02,Xanthosoma,.,sr_legacy,"Taro, raw",C,Cocoyam (Xanthosoma) matched to taro (Colocasia). Different genus of the same family (Araceae). Proxy only.
+02,Ipomoea,.,sr_legacy,"Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",B,Flesh colour and variety differ or are not stated.
+02,Solanum tuberosum,.,sr_legacy,"Potatoes, flesh and skin, raw",B,Variety not stated.
+02,Musa,plantain,sr_legacy,"Plantains, yellow, raw",B,Ripeness and cultivar differ. USDA reports no amino acids for raw plantain.
+03,Vigna unguiculata,dehulled,sr_legacy,"Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw",B,Dehulled cowpea matched to the whole seed.
+03,Vigna unguiculata,.,sr_legacy,"Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw",A,
+03,Vigna subterranea,.,sr_legacy,"Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw",C,Bambara groundnut is not in USDA Foundation Foods or SR Legacy. Cowpea (Vigna unguiculata) is the nearest relative there: same genus. Proxy only.
+03,Cajanus,.,sr_legacy,"Pigeon peas (red gram), mature seeds, raw",A,
+03,Glycine max,.,sr_legacy,"Soybeans, mature seeds, raw",A,
+03,Phaseolus vulgaris,.,sr_legacy,"Beans, white, mature seeds, raw",A,
+03,Phaseolus lunatus,.,sr_legacy,"Lima beans, large, mature seeds, raw",A,
+03,Vicia faba,.,sr_legacy,"Broadbeans (fava beans), mature seeds, raw",A,
+03,Lens,.,sr_legacy,"Lentils, raw",A,
+05,Chrysophyllum,.,,,none,African star apple is not in USDA Foundation Foods or SR Legacy. Its amino acids cannot come from either source.
+05,Mangifera,.,sr_legacy,"Mangos, raw",A,
+05,Carica,.,sr_legacy,"Papayas, raw",A,
+05,Psidium,.,sr_legacy,"Guavas, common, raw",A,
+05,Musa,banana,sr_legacy,"Bananas, raw",B,Ripeness and cultivar differ or are not stated.
+05,Phoenix,.,sr_legacy,"Dates, deglet noor",B,Date variety and dryness are not stated in WAFCT.
+05,Ficus carica,dried,sr_legacy,"Figs, dried, uncooked",A,
+05,Ficus carica,.,sr_legacy,"Figs, raw",A,
+05,Ficus sycomorus,.,sr_legacy,"Figs, raw",C,Sycamore fig matched to common fig. Same genus.
+05,Persea,.,sr_legacy,"Avocados, raw, all commercial varieties",A,
+05,Malus,without skin,sr_legacy,"Apples, raw, without skin",A,
+05,Malus,.,sr_legacy,"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",A,
+05,Citrus limon,.,sr_legacy,"Lemons, raw, without peel",A,
+05,Citrus.*paradisi,.,sr_legacy,"Grapefruit, raw, white, all areas",A,
+05,Citrus clementina,.,sr_legacy,"Clementines, raw",A,
+05,Citrus aurantium,.,sr_legacy,"Oranges, raw, all commercial varieties",C,WAFCT gives Citrus aurantium (bitter orange). The USDA item is sweet orange (Citrus sinensis). Same genus.
+05,Ananas,.,sr_legacy,"Pineapple, raw, all varieties",A,
+05,Citrullus lanatus,.,sr_legacy,"Watermelon, raw",A,
+05,Cucumis melo,cantaloupe,sr_legacy,"Melons, cantaloupe, raw",A,
+05,Cucumis melo,honeydew,sr_legacy,"Melons, honeydew, raw",A,
+05,Vitis,.,sr_legacy,"Grapes, red or green (European type, such as Thompson seedless), raw",A,
+05,Punica,.,sr_legacy,"Pomegranates, raw",A,
+05,Annona squamosa,.,sr_legacy,"Sugar-apples, (sweetsop), raw",A,
+05,Annona,soursop,sr_legacy,"Soursop, raw",B,WAFCT gives Annona spp. The USDA item is Annona muricata.
+05,Averrhoa,.,sr_legacy,"Carambola, (starfruit), raw",A,
+05,Ziziphus,.,sr_legacy,"Jujube, raw",B,WAFCT gives Ziziphus spp. The USDA item is Ziziphus jujuba.
+05,Tamarindus,immature,sr_legacy,"Tamarinds, raw",B,Immature fruit matched to the ripe pulp.
+05,Tamarindus,.,sr_legacy,"Tamarinds, raw",A,
+05,Artocarpus altilis,.,sr_legacy,"Breadfruit, raw",A,
+05,Adansonia,.,sr_legacy,Baobab powder,B,Baobab fruit pulp matched to commercial baobab powder. USDA gives no scientific name and no amino acids.
+06,Arachis,partially defatted,sr_legacy,"Peanut flour, low fat",B,Fat content after partial defatting will differ.
+06,Arachis,paste|flour,sr_legacy,"Peanuts, all types, raw",B,Groundnut paste or full-fat flour matched to the raw kernel.
+06,Arachis,.,sr_legacy,"Peanuts, all types, raw",A,
+06,Sesamum radiatum,.,sr_legacy,"Seeds, sesame seeds, whole, dried",C,Benniseed (Sesamum radiatum) matched to sesame (Sesamum indicum). Same genus.
+06,Sesam,.,sr_legacy,"Seeds, sesame seeds, whole, dried",A,
+06,Citrullus,.,sr_legacy,"Seeds, watermelon seed kernels, dried",B,WAFCT gives Citrullus spp. The USDA item is watermelon seed (Citrullus lanatus).
+06,Cucumeropsis,.,sr_legacy,"Seeds, watermelon seed kernels, dried",C,Egusi melon seed (Cucumeropsis) matched to watermelon seed (Citrullus lanatus). Different genus of the same family (Cucurbitaceae). Proxy only.
+06,Cu[rc][cu][ur]bita,.,sr_legacy,"Seeds, pumpkin and squash seed kernels, dried",A,The WAFCT file spells the genus Curcubita.
+06,Anacardium,nut,sr_legacy,"Nuts, cashew nuts, raw",A,
+06,Cocos,dried,sr_legacy,"Nuts, coconut meat, dried (desiccated), not sweetened",A,
+06,Cocos,immature,sr_legacy,"Nuts, coconut meat, raw",B,Immature kernel matched to mature coconut meat.
+06,Cocos,.,sr_legacy,"Nuts, coconut meat, raw",A,

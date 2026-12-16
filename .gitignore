@@ -1,0 +1,15 @@
+# Downloads are rebuilt by: python -m flourblend.download
+# The manifest (URLs, dates, checksums) is kept so the exact files can be verified.
+data/raw/*
+!data/raw/SOURCES.json
+
+# Rebuilt by: python -m flourblend.pipeline
+# Not committed for now: these tables contain FAO's values, and FAO's terms allow
+# non-commercial reuse only, which is narrower than the MIT licence planned for the code.
+data/processed/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.DS_Store

@@ -1,0 +1,52 @@
+{
+  "wafct_2019": {
+    "title": "FAO/INFOODS Food Composition Table for Western Africa (2019), Excel datasheets",
+    "version": "WAFCT 2019",
+    "url": "https://www.fao.org/fileadmin/user_upload/faoweb/2020/WAFCT_2019.xlsx",
+    "file": "WAFCT_2019.xlsx",
+    "bytes": 3060230,
+    "sha256": "bca8e44f7a41fdd538998d9e31849ed26af4703ddb5a451803d73a2d9532cc85",
+    "downloaded_utc": "2026-12-16T14:50:13+00:00",
+    "server_last_modified": "Wed, 04 Mar 2020 17:03:10 GMT"
+  },
+  "wafct_2019_user_guide": {
+    "title": "FAO/INFOODS Food Composition Table for Western Africa (2019), User Guide (PDF)",
+    "version": "WAFCT 2019",
+    "url": "https://www.fao.org/3/ca7779b/CA7779B.PDF",
+    "file": "WAFCT_2019_UserGuide.pdf",
+    "bytes": 2116838,
+    "sha256": "5e725200d4b922124dc7ab3b648b468b1be0c5d143f03e0c66630b3183001835",
+    "downloaded_utc": "2026-12-16T14:50:14+00:00",
+    "server_last_modified": "Fri, 01 Aug 2025 15:22:24 GMT"
+  },
+  "fdc_foundation": {
+    "title": "USDA FoodData Central, Foundation Foods (CSV)",
+    "version": "October 2026 release (2026-10-29)",
+    "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2026-10-29.zip",
+    "file": "FoodData_Central_foundation_food_csv_2026-10-29.zip",
+    "bytes": 4209875,
+    "sha256": "c3158a5d1b758f56ef20ec76d93603d2bf872e739d51f5f3079e3ef46181351a",
+    "downloaded_utc": "2026-12-16T14:50:15+00:00",
+    "server_last_modified": "Thu, 19 Nov 2026 14:27:08 GMT"
+  },
+  "fdc_sr_legacy": {
+    "title": "USDA FoodData Central, SR Legacy (CSV)",
+    "version": "April 2018 release (2018-04), final release of SR",
+    "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+    "file": "FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+    "bytes": 6074592,
+    "sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+    "downloaded_utc": "2026-12-16T14:50:15+00:00",
+    "server_last_modified": "Wed, 25 Oct 2023 21:43:33 GMT"
+  },
+  "sr_legacy_ascii": {
+    "title": "USDA National Nutrient Database for Standard Reference, Legacy Release, ASCII files",
+    "version": "SR Legacy (2018). Used only for NUTR_DEF (USDA's own INFOODS tagnames) and FOOD_DES (scientific names), which the FoodData Central CSV does not carry",
+    "url": "https://www.ars.usda.gov/ARSUserFiles/80400535/DATA/SR-Legacy/SR-Leg_ASC.zip",
+    "file": "SR-Leg_ASC.zip",
+    "bytes": 5806796,
+    "sha256": "79705f75a7306d0910ad16dd4d66a5caf602dad528b99b77c7a510bfaf3d6e14",
+    "downloaded_utc": "2026-12-16T14:50:16+00:00",
+    "server_last_modified": "Fri, 10 Aug 2018 17:13:57 GMT"
+  }
+}

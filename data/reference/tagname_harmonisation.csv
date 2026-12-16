@@ -1,0 +1,49 @@
+usda_tagname,tagname,unit_from,unit_to,factor,note
+WATER,WATER,g,g,1,Same definition.
+PROCNT,PROTCNT,g,g,1,Both are total nitrogen times a food-specific (Jones) factor. PROCNT is the older spelling of the same tagname.
+FAT,FAT,g,g,1,Total lipid.
+ASH,ASH,g,g,1,Same definition.
+CHOCDF,CHOCDF,g,g,1,Total carbohydrate by difference and so includes fibre. WAFCT reports available carbohydrate (CHOAVLDF). Converted in harmonise.add_derived.
+FIBTG,FIBTG,g,g,1,Total dietary fibre by the AOAC enzymatic-gravimetric method. Same definition as an unbracketed WAFCT value.
+ALC,ALC,g,g,1,Same definition.
+STARCH,STARCH,g,g,1,Not in WAFCT.
+SUGAR,SUGAR,g,g,1,Total sugars. Not in WAFCT.
+ENERC_KCAL,ENERC_KCAL_USDA,kcal,kcal,1,USDA energy uses food-specific Atwater factors and has no fibre term. Kept for reference only. Not an INFOODS tagname.
+ENERC_KJ,ENERC_KJ_USDA,kJ,kJ,1,As above in kilojoules.
+CA,CA,mg,mg,1,
+FE,FE,mg,mg,1,
+MG,MG,mg,mg,1,
+P,P,mg,mg,1,
+K,K,mg,mg,1,
+NA,NA,mg,mg,1,Sodium. The tagname is the text NA and must not be read as a missing value.
+ZN,ZN,mg,mg,1,
+CU,CU,mg,mg,1,
+MN,MN,mg,mg,1,Manganese. Not in WAFCT.
+SE,SE,mcg,mcg,1,Selenium. Not in WAFCT.
+VITC,VITC,mg,mg,1,
+THIA,THIA,mg,mg,1,
+RIBF,RIBF,mg,mg,1,
+NIA,NIA,mg,mg,1,Preformed niacin. WAFCT also has niacin equivalents (NIAEQ) which add tryptophan divided by 60.
+VITB6A,VITB6A,mg,mg,1,Vitamin B6 by analysis. Kept apart from the WAFCT tagname VITB6C on purpose.
+FOL,FOL,mcg,mcg,1,Total folate.
+FASAT,FASAT,g,g,1,
+FAMS,FAMS,g,g,1,
+FAPU,FAPU,g,g,1,
+TRP_G,TRP,g,mg,1000,Tryptophan. USDA reports amino acids in g and WAFCT reports tryptophan in mg so we convert to mg.
+THR_G,THR,g,mg,1000,Threonine.
+ILE_G,ILE,g,mg,1000,Isoleucine.
+LEU_G,LEU,g,mg,1000,Leucine.
+LYS_G,LYS,g,mg,1000,Lysine.
+MET_G,MET,g,mg,1000,Methionine.
+CYS_G,CYS,g,mg,1000,Cystine.
+PHE_G,PHE,g,mg,1000,Phenylalanine.
+TYR_G,TYR,g,mg,1000,Tyrosine.
+VAL_G,VAL,g,mg,1000,Valine.
+ARG_G,ARG,g,mg,1000,Arginine.
+HISTN_G,HIS,g,mg,1000,Histidine.
+ALA_G,ALA,g,mg,1000,Alanine.
+ASP_G,ASP,g,mg,1000,Aspartic acid.
+GLU_G,GLU,g,mg,1000,Glutamic acid.
+GLY_G,GLY,g,mg,1000,Glycine.
+PRO_G,PRO,g,mg,1000,Proline.
+SER_G,SER,g,mg,1000,Serine.
