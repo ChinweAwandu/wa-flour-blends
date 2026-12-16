@@ -4,14 +4,15 @@ Which indigenous West African flours can partly replace wheat to improve protein
 quality, fibre and bioavailable iron and zinc, while the blend can still be baked?
 
 This repository answers that from public food composition data. It is being built
-in stages. **Stage 1 (data pipeline) is done. Stages 2 to 8 are not started.**
+in stages. **Stages 1 (data pipeline) and 2 (exploration) are done. Stages 3 to 8 are not started.**
 
-## Run Stage 1
+## Run
 
 ```bash
 pip install -e ".[dev]"
 python -m flourblend.download    # fetches the sources, writes data/raw/SOURCES.json
-python -m flourblend.pipeline    # writes data/processed/
+python -m flourblend.pipeline    # Stage 1: writes data/processed/
+python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv and reports/figures/
 pytest
 ```
 
@@ -40,10 +41,13 @@ src/flourblend/      the package
   harmonise.py       same carbohydrate and energy definitions, dry-matter basis
   match.py           WAFCT food -> USDA food, by written rules
   validate.py        range, sum-of-proximates and consistency checks
-  pipeline.py        runs all of the above
+  pipeline.py        runs all of the above (Stage 1)
+  explore.py         Stage 2: PCA, clustering with stability, shortlist
+  figures.py         Stage 2 figures
 data/reference/      hand-written tables: match rules, tagname crosswalk
 data/raw/            downloads (not committed)
 data/processed/      outputs (not committed)
+reports/figures/     figures written by the code
 tests/               pytest
 docs/                one decisions file per stage
 ```
@@ -54,6 +58,15 @@ docs/                one decisions file per stage
 component, per 100 g edible portion, with INFOODS tagnames, a dry-matter column
 and flags for trace and lower-quality values. `food_match_table.csv` is the audit
 table for the WAFCT to USDA matches. `docs/stage1_decisions.md` explains every choice.
+
+## What Stage 2 found
+
+157 candidate foods on 18 nutrients, per 100 g dry matter. Two principal
+components carry 55.6% of the variance: one runs from refined starchy foods to
+protein- and mineral-dense seeds, the other from storage seeds to fresh fruit
+and tuber tissue. Only a two-group split of the foods is stable under
+resampling. Fifteen species are shortlisted, three per food category, by a
+written rule. `docs/stage2_decisions.md` gives the rule and what it costs.
 
 ## Citation of the data
 

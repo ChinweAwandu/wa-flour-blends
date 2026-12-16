@@ -1,0 +1,211 @@
+"""Stage 2 figures. Plain matplotlib, so they run anywhere the package runs.
+
+Each function takes prepared tables and returns a Figure. Nothing is computed
+here except medians for the tick marks, so a figure can never disagree with
+the tables written by explore.py.
+"""
+import matplotlib.pyplot as plt
+import numpy as np
+
+# One colour and one marker per food category, the same in every figure.
+# The colours stay distinguishable in the common forms of colour blindness and
+# the markers still separate the groups in a black-and-white print.
+GROUP_ORDER = ["Cereals", "Roots and tubers", "Legumes", "Nuts and seeds", "Fruits"]
+GROUP_COLOR = {"Cereals": "#B8860B", "Roots and tubers": "#7B3294", "Legumes": "#0072B2",
+               "Nuts and seeds": "#D55E00", "Fruits": "#008060"}
+GROUP_MARKER = {"Cereals": "o", "Roots and tubers": "s", "Legumes": "^", "Nuts and seeds": "D", "Fruits": "v"}
+
+NUTRIENT_LABEL = {
+    "PROTCNT": "Protein", "FAT": "Fat", "FIBTG": "Fibre", "ASH": "Ash", "CA": "Calcium", "FE": "Iron",
+    "MG": "Magnesium", "P": "Phosphorus", "K": "Potassium", "NA": "Sodium", "ZN": "Zinc", "CU": "Copper",
+    "THIA": "Thiamin", "RIBF": "Riboflavin", "NIAEQ": "Niacin equivalents", "VITB6C": "Vitamin B6",
+    "VITC": "Vitamin C", "VITA_RAE": "Vitamin A (RAE)", "PHYTCPP": "Phytate",
+}
+GREY = "#6B6B6B"
+
+
+def style():
+    """Text sizes for a full page width (7.2 in): 9, 8 and 7 points; thin open frame; 400 dpi."""
+    plt.rcParams.update({
+        "font.family": ["sans-serif"], "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9,
+        "legend.fontsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7,
+        "axes.linewidth": 0.6, "patch.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
+        "xtick.major.size": 3, "xtick.major.width": 0.6, "ytick.major.size": 3, "ytick.major.width": 0.6,
+        "axes.titlelocation": "left", "legend.frameon": False,
+        "savefig.dpi": 400, "savefig.bbox": "tight", "pdf.fonttype": 42, "ps.fonttype": 42,
+    })
+
+
+def nutrients_by_group(values, wheat, panels):
+    """Strip plot: one row per food category, one panel per nutrient, dry-matter basis.
+
+    values  DataFrame with columns category, tagname, value_dm (one row per food and nutrient)
+    wheat   Series tagname -> value for white wheat flour (drawn as a line, not as a point)
+    panels  list of (tagname, unit, log_axis)
+    """
+    fig, axes = plt.subplots(1, len(panels), figsize=(7.2, 3.0), sharey=True)
+    rng = np.random.default_rng(1)
+    for ax, (tag, unit, log_axis) in zip(axes, panels):
+        data = values[values["tagname"] == tag]
+        positive = data.loc[data["value_dm"] > 0, "value_dm"]
+        floor = positive.min() / 2.0                       # where zeros are drawn on a log axis
+        for row, group in enumerate(GROUP_ORDER):
+            x = data.loc[data["category"] == group, "value_dm"].to_numpy()
+            y = row + rng.uniform(-0.22, 0.22, len(x))
+            zero = x <= 0
+            shown = np.where(zero, floor, x) if log_axis else x
+            ax.scatter(shown[~zero], y[~zero], s=9, color=GROUP_COLOR[group], marker=GROUP_MARKER[group],
+                       alpha=0.55, linewidths=0)
+            if log_axis and zero.any():                    # zeros: open markers at the floor
+                ax.scatter(shown[zero], y[zero], s=9, facecolors="none", edgecolors=GROUP_COLOR[group],
+                           marker=GROUP_MARKER[group], linewidths=0.6)
+            ax.plot([np.median(x)] * 2, [row - 0.36, row + 0.36], color="black", lw=1.6, solid_capstyle="butt")
+        ax.axvline(wheat[tag], color=GREY, lw=0.9, ls=(0, (4, 2)), zorder=0)
+        if log_axis:
+            ax.set_xscale("log")
+            ticks = [t for t in (0.1, 1, 10, 100, 1000) if positive.min() * 0.9 <= t <= positive.max() * 1.1]
+            if (data["value_dm"] <= 0).any():
+                ax.set_xticks([floor] + ticks)
+                ax.set_xticklabels(["0"] + [f"{t:g}" for t in ticks])
+            else:
+                ax.set_xticks(ticks)
+                ax.set_xticklabels([f"{t:g}" for t in ticks])
+            ax.minorticks_off()
+        ax.margins(x=0.06)
+        ax.set_title(f"{NUTRIENT_LABEL[tag]}, {unit}")
+    axes[0].set_yticks(range(len(GROUP_ORDER)))
+    axes[0].set_yticklabels(GROUP_ORDER)
+    axes[0].set_ylim(len(GROUP_ORDER) - 0.45, -0.75)
+    axes[0].annotate("wheat flour", xy=(wheat[panels[0][0]], -0.62), xytext=(4, 0),
+                     textcoords="offset points", fontsize=7, color=GREY, va="center")
+    fig.supxlabel("per 100 g dry matter", fontsize=9, y=-0.02)
+    for ax in axes[1:]:
+        ax.tick_params(left=False)
+    fig.subplots_adjust(wspace=0.08)
+    return fig
+
+
+def pca_figure(scores, loadings, variance, category, labelled):
+    """(a) foods on the first two principal components; (b) what each component is made of.
+
+    labelled  dict food_id -> (text, (dx, dy) offset of the text in points)
+    """
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.2, 4.1), gridspec_kw={"width_ratios": [1.5, 1]})
+    share = variance.set_index("component")["share_of_variance"]
+
+    for group in GROUP_ORDER:
+        rows = scores[category == group]
+        ax.scatter(rows["PC1"], rows["PC2"], s=16, color=GROUP_COLOR[group], marker=GROUP_MARKER[group],
+                   alpha=0.75, linewidths=0, label=f"{group} ({len(rows)})")
+    for food_id, (text, offset) in labelled.items():
+        x, y = scores.loc[food_id, ["PC1", "PC2"]]
+        ax.scatter([x], [y], s=34, facecolors="none", edgecolors="black", linewidths=0.8)
+        ax.annotate(text, xy=(x, y), xytext=offset, textcoords="offset points", fontsize=8,
+                    ha="left" if offset[0] >= 0 else "right", va="center",
+                    arrowprops=dict(arrowstyle="-", lw=0.5, color="black", shrinkA=0, shrinkB=3))
+    # No tick marks: on a principal component only direction and share of variance matter.
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for side in ("left", "bottom", "top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.margins(0.08)
+    ax.set_xlabel(f"PC1 ({share['PC1']:.0%} of variance) \u2192", loc="left")
+    ax.set_ylabel(f"PC2 ({share['PC2']:.0%} of variance) \u2192", loc="bottom")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=3, handletextpad=0.2, columnspacing=1.0,
+              borderaxespad=0.0)
+    ax.set_title("Pulses and seeds separate from fruits,\ntubers and refined cereals")
+
+    order = loadings.sort_values("PC1").index
+    rows = np.arange(len(order))
+    bx.axvline(0, color=GREY, lw=0.8)
+    bx.hlines(rows, loadings.loc[order, "PC1"], loadings.loc[order, "PC2"], color="#C8C8C8", lw=0.8, zorder=1)
+    bx.scatter(loadings.loc[order, "PC1"], rows, s=22, color="black", marker="o", label="PC1", zorder=3)
+    bx.scatter(loadings.loc[order, "PC2"], rows, s=22, facecolors="white", edgecolors="black", marker="s",
+               linewidths=0.9, label="PC2", zorder=3)
+    bx.set_yticks(rows)
+    bx.set_yticklabels([NUTRIENT_LABEL[t] for t in order])
+    bx.set_xlabel("Loading")
+    bx.set_xlim(-0.3, 0.52)
+    bx.set_ylim(-0.7, len(order) - 0.3)
+    bx.legend(loc="center left", bbox_to_anchor=(0.0, 0.47), handletextpad=0.2, borderaxespad=0.2)
+    bx.set_title("PC1 follows protein and minerals,\nPC2 vitamin C and potassium")
+    for letter, axis, dx in (("a", ax, -0.06), ("b", bx, -0.62)):
+        axis.text(dx, 1.12, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
+    fig.subplots_adjust(wspace=0.62)
+    return fig
+
+
+def cluster_figure(profile, counts, stability, cluster_names):
+    """(a) mean standardised nutrient content per cluster; (b) which food categories
+    each cluster holds; (c) how well each cluster survives resampling.
+
+    profile        DataFrame nutrients x clusters (mean z-score)
+    counts         DataFrame categories x clusters (number of foods)
+    stability      DataFrame with columns label, mean_jaccard, n_foods (one row per cluster and k)
+    cluster_names  dict cluster -> short description
+    """
+    fig = plt.figure(figsize=(7.2, 5.4))
+    grid = fig.add_gridspec(2, 2, width_ratios=[1.05, 1], height_ratios=[1, 1.05], wspace=0.75, hspace=0.62)
+    ax = fig.add_subplot(grid[:, 0])
+    bx = fig.add_subplot(grid[0, 1])
+    cx = fig.add_subplot(grid[1, 1])
+    clusters = list(profile.columns)
+    headers = [f"{c}\n{cluster_names[c]}" for c in clusters]
+
+    order = profile.sort_values(clusters[-1]).index
+    image = ax.imshow(profile.loc[order].to_numpy(), cmap="RdBu_r", vmin=-1.5, vmax=1.5, aspect="auto")
+    for i, tag in enumerate(order):
+        for j, c in enumerate(clusters):
+            value = round(float(profile.loc[tag, c]), 1) + 0.0      # + 0.0 turns -0.0 into 0.0
+            ax.text(j, i, f"{value:+.1f}", ha="center", va="center", fontsize=7,
+                    color="white" if abs(value) > 0.9 else "black")
+    ax.set_xticks(range(len(clusters)))
+    ax.set_xticklabels(headers)
+    ax.xaxis.tick_top()
+    ax.tick_params(axis="x", length=0, labelsize=7)
+    ax.set_yticks(range(len(order)))
+    ax.set_yticklabels([NUTRIENT_LABEL[t] for t in order])
+    ax.tick_params(axis="y", length=0)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    bar = fig.colorbar(image, ax=ax, orientation="horizontal", fraction=0.035, pad=0.03, ticks=[-1.5, 0, 1.5])
+    bar.set_label("Mean standardised content\n(0 = average of all foods)", fontsize=8)
+    bar.ax.tick_params(labelsize=7)
+    bar.outline.set_visible(False)
+
+    table = counts.reindex(GROUP_ORDER)[clusters]
+    bx.imshow(table.to_numpy(), cmap="Greys", vmin=0, vmax=table.to_numpy().max() * 1.9, aspect="auto")
+    for i in range(table.shape[0]):
+        for j in range(table.shape[1]):
+            bx.text(j, i, str(int(table.iat[i, j])), ha="center", va="center", fontsize=8, color="black")
+    bx.set_xticks(range(len(clusters)))
+    bx.set_xticklabels(clusters)
+    bx.xaxis.tick_top()
+    bx.set_yticks(range(len(GROUP_ORDER)))
+    bx.set_yticklabels(GROUP_ORDER)
+    bx.tick_params(length=0)
+    for side in bx.spines.values():
+        side.set_visible(False)
+    bx.set_xlabel("Number of foods", fontsize=8)
+
+    rows = np.arange(len(stability))[::-1]
+    cx.axvspan(0.75, 1.0, color="#E6E6E6", zorder=0)
+    cx.axvline(0.6, color=GREY, lw=0.8, ls=(0, (4, 2)))
+    for y, row in zip(rows, stability.itertuples()):
+        stable = row.mean_jaccard >= 0.75
+        cx.plot([0, row.mean_jaccard], [y, y], color="#B0B0B0", lw=0.8, zorder=1)
+        cx.scatter([row.mean_jaccard], [y], s=30, color="black" if stable else "white", edgecolors="black",
+                   linewidths=0.9, zorder=3)
+        cx.text(row.mean_jaccard + 0.03, y, f"{row.mean_jaccard:.2f}", va="center", fontsize=7)
+    cx.set_yticks(rows)
+    cx.set_yticklabels(stability["label"])
+    cx.set_xlim(0, 1.08)
+    cx.set_ylim(-0.6, len(stability) - 0.4)
+    cx.set_xticks([0, 0.6, 0.75, 1.0])
+    cx.set_xticklabels(["0", "0.6", "0.75", "1"])
+    cx.set_xlabel("Bootstrap stability (mean Jaccard)")
+    cx.text(0.875, len(stability) - 0.42, "stable", fontsize=7, color=GREY, ha="center", va="top")
+
+    for letter, axis, dx, dy in (("a", ax, -0.62, 1.085), ("b", bx, -0.72, 1.2), ("c", cx, -0.72, 1.04)):
+        axis.text(dx, dy, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
+    return fig
