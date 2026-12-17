@@ -416,3 +416,67 @@ def weight_map(sweep, families, front, picks, names, style, top=5):
         axis.text(dx, dy, letter, transform=axis.transAxes, fontsize=10, fontweight="bold", va="bottom")
     fig.subplots_adjust(wspace=0.3)
     return fig
+
+
+VALIDATION_PANELS = [
+    ("Crude fibre (%)", "FIBTG", "g per 100 g biscuit", "linear",
+     "Fibre rises as predicted; size fits sieved millet",
+     [("primary", "whole-grain millet"), ("millet flour with bran removed (the flour was sieved)", "bran-removed millet")]),
+    ("Vitamin C (mg/100g)", "VITC", "mg per 100 g biscuit", "linear",
+     "Vitamin C: the tables give the control biscuit none",
+     [("primary", "10% kept in baking"), ("no vitamin loss in baking", "none lost in baking")]),
+    ("Phytic acid (mg/100g)", "PHYTCPP", "mg per 100 g biscuit (log scale)", "log",
+     "Phytic acid: predicted to rise, measured to fall",
+     [("primary", "whole-grain millet"), ("millet flour with bran removed (the flour was sieved)", "bran-removed millet"),
+      ("malting removes all millet phytate", "millet phytate all removed")]),
+]
+SCENARIO_DASH = ["-", "--", ":"]
+MEASURED_COLOR = "#B8860B"
+PREDICTED_COLOR = "#0072B2"
+
+
+def validation_figure(predictions, measured, comparison):
+    """Stage 5: the dissertation's measured biscuits against the table-based prediction."""
+    from matplotlib.ticker import FuncFormatter
+    plain = FuncFormatter(lambda v, _: f"{v:g}")
+    fig, axes = plt.subplots(2, 2, figsize=(6.8, 5.6))
+    order = ["A", "B", "C", "D", "E"]
+    x = np.array([0, 10, 20, 30, 40])
+    for ax, (analyte, tag, ylabel, scale, title, scenarios) in zip(axes.flat, VALIDATION_PANELS):
+        m = measured[measured["analyte"] == analyte].set_index("sample").loc[order]
+        for (label, name), dash in zip(scenarios, SCENARIO_DASH):
+            ax.plot(x, predictions[label].loc[order, tag], dash, color=PREDICTED_COLOR, lw=1.3,
+                    label=f"predicted, {name}")
+        ax.errorbar(x, m["mean"], yerr=m["sd"], fmt="o", color=MEASURED_COLOR, ms=4.5, capsize=2, lw=0.8,
+                    label="measured, mean ± SD")
+        ax.set_yscale(scale)
+        if scale == "log":
+            ax.yaxis.set_major_formatter(plain)
+            ax.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ""))
+        ax.set_xticks(x)
+        ax.set_xlabel("Wheat flour replaced (%)")
+        ax.set_ylabel(ylabel)
+        ax.set_title(title)
+        if tag == "FIBTG":
+            ax.set_ylim(top=4.1)   # headroom so the key sits above the data
+        ax.legend(loc="upper left" if tag == "FIBTG" else "best", handlelength=2.2)
+        ax.margins(x=0.06)
+    ax = axes[1, 1]
+    c = comparison[(comparison["scenario"] == "primary") & comparison["measured_over_predicted_A"].notna()]
+    c = c.sort_values("measured_over_predicted_A")
+    y = np.arange(len(c))
+    ax.axvspan(0.5, 2, color="#DDDDDD", lw=0, zorder=0)
+    ax.axvline(1, color=GREY, lw=0.6, zorder=1)
+    ax.scatter(c["measured_over_predicted_A"], y, s=16, color=MEASURED_COLOR, zorder=3)
+    names = [a.split(" (")[0].replace("Phosphorous", "Phosphorus") for a in c["analyte"]]
+    ax.set_yticks(y)
+    ax.set_yticklabels(names)
+    ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(plain)
+    ax.set_xlabel("Measured ÷ predicted, control biscuit (log scale)")
+    ax.set_title("Control biscuit: most values far from the tables")
+    ax.margins(y=0.04)
+    for letter, a in zip("abcd", axes.flat):
+        a.text(-0.16, 1.06, letter, transform=a.transAxes, fontweight="bold", fontsize=10, va="bottom")
+    fig.tight_layout(h_pad=1.6, w_pad=1.4)
+    return fig

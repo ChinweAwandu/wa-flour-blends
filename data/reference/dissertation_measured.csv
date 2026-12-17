@@ -1,0 +1,121 @@
+source_table,sample,analyte,mean,sd,duncan_group
+Table 4.4,A,Moisture content (%),6.74,0.02,b
+Table 4.4,A,Ash content (%),1.83,0.03,a
+Table 4.4,A,Crude fibre (%),2.44,0.02,a
+Table 4.4,A,Fat content (%),15.14,0.04,a
+Table 4.4,A,Crude protein (%),12.3,0.04,e
+Table 4.4,A,Carbohydrate (%),61.56,0.06,b
+Table 4.4,B,Moisture content (%),6.87,0.05,c
+Table 4.4,B,Ash content (%),1.94,0.02,b
+Table 4.4,B,Crude fibre (%),2.52,0.03,b
+Table 4.4,B,Fat content (%),15.3,0.02,b
+Table 4.4,B,Crude protein (%),11.3,0.05,c
+Table 4.4,B,Carbohydrate (%),62.07,0.04,b
+Table 4.4,C,Moisture content (%),6.55,0.03,a
+Table 4.4,C,Ash content (%),2.26,0.06,d
+Table 4.4,C,Crude fibre (%),2.77,0.06,c
+Table 4.4,C,Fat content (%),16.43,0.08,d
+Table 4.4,C,Crude protein (%),11.65,0.05,d
+Table 4.4,C,Carbohydrate (%),60.35,0.04,a
+Table 4.4,D,Moisture content (%),7.06,0.02,d
+Table 4.4,D,Ash content (%),2.18,0.03,c
+Table 4.4,D,Crude fibre (%),3.05,0.04,d
+Table 4.4,D,Fat content (%),17.03,0.01,e
+Table 4.4,D,Crude protein (%),10.68,0.04,b
+Table 4.4,D,Carbohydrate (%),60.0,0.04,a
+Table 4.4,E,Moisture content (%),7.2,0.03,e
+Table 4.4,E,Ash content (%),2.35,0.03,e
+Table 4.4,E,Crude fibre (%),3.23,0.03,e
+Table 4.4,E,Fat content (%),15.87,0.05,c
+Table 4.4,E,Crude protein (%),10.46,0.05,a
+Table 4.4,E,Carbohydrate (%),61.56,1.13,b
+Table 4.5,A,Vitamin A (µg/100g),38.11,0.02,a
+Table 4.5,A,Vitamin B1 (mg/100g),38.08,0.03,a
+Table 4.5,A,Vitamin B2 (mg/100g),23.64,0.012,b
+Table 4.5,A,Vitamin B3 (mg/100g),2.93,0.06,a
+Table 4.5,A,Vitamin C (mg/100g),60.33,0.58,a
+Table 4.5,B,Vitamin A (µg/100g),39.96,0.02,b
+Table 4.5,B,Vitamin B1 (mg/100g),42.21,0.01,c
+Table 4.5,B,Vitamin B2 (mg/100g),49.36,0.01,e
+Table 4.5,B,Vitamin B3 (mg/100g),3.52,0.01,c
+Table 4.5,B,Vitamin C (mg/100g),63.33,0.58,b
+Table 4.5,C,Vitamin A (µg/100g),61.28,0.06,d
+Table 4.5,C,Vitamin B1 (mg/100g),38.84,0.02,b
+Table 4.5,C,Vitamin B2 (mg/100g),47.13,0.01,c
+Table 4.5,C,Vitamin B3 (mg/100g),3.42,0.01,b
+Table 4.5,C,Vitamin C (mg/100g),69.33,0.58,c
+Table 4.5,D,Vitamin A (µg/100g),45.11,0.1,c
+Table 4.5,D,Vitamin B1 (mg/100g),50.27,0.65,e
+Table 4.5,D,Vitamin B2 (mg/100g),22.34,0.01,a
+Table 4.5,D,Vitamin B3 (mg/100g),3.96,0.02,d
+Table 4.5,D,Vitamin C (mg/100g),60.33,0.58,a
+Table 4.5,E,Vitamin A (µg/100g),61.31,0.1,d
+Table 4.5,E,Vitamin B1 (mg/100g),46.91,0.19,d
+Table 4.5,E,Vitamin B2 (mg/100g),48.97,0.06,d
+Table 4.5,E,Vitamin B3 (mg/100g),3.67,0.01,e
+Table 4.5,E,Vitamin C (mg/100g),78.67,0.58,d
+Table 4.6,A,Calcium,3.15,0.0,d
+Table 4.6,A,Iron,0.23,0.0,b
+Table 4.6,A,Magnesium,2.39,0.0,d
+Table 4.6,A,Manganese,0.09,0.0,b
+Table 4.6,A,Phosphorous,0.16,0.0,a
+Table 4.6,A,Potassium,4.25,0.01,d
+Table 4.6,A,Sodium,2.85,0.0,e
+Table 4.6,A,Zinc,0.11,0.01,c
+Table 4.6,B,Calcium,2.63,0.0,b
+Table 4.6,B,Iron,0.22,0.01,bc
+Table 4.6,B,Magnesium,0.87,0.01,a
+Table 4.6,B,Manganese,0.87,0.01,b
+Table 4.6,B,Phosphorous,0.32,0.0,b
+Table 4.6,B,Potassium,3.65,0.0,b
+Table 4.6,B,Sodium,2.71,0.0,d
+Table 4.6,B,Zinc,0.39,0.0,e
+Table 4.6,C,Calcium,2.48,0.0,a
+Table 4.6,C,Iron,0.23,0.01,c
+Table 4.6,C,Magnesium,2.59,0.01,e
+Table 4.6,C,Manganese,0.9,0.0,b
+Table 4.6,C,Phosphorous,0.35,0.05,bc
+Table 4.6,C,Potassium,3.65,0.01,b
+Table 4.6,C,Sodium,1.77,0.0,a
+Table 4.6,C,Zinc,0.38,0.0,d
+Table 4.6,D,Calcium,3.32,0.0,e
+Table 4.6,D,Iron,0.12,0.01,a
+Table 4.6,D,Magnesium,2.35,0.0,b
+Table 4.6,D,Manganese,0.12,0.0,c
+Table 4.6,D,Phosphorous,0.39,0.0,c
+Table 4.6,D,Potassium,3.96,0.0,c
+Table 4.6,D,Sodium,2.05,0.01,b
+Table 4.6,D,Zinc,0.08,0.0,b
+Table 4.6,E,Calcium,2.96,0.0,c
+Table 4.6,E,Iron,0.11,0.0,a
+Table 4.6,E,Magnesium,2.38,0.0,c
+Table 4.6,E,Manganese,0.06,0.01,a
+Table 4.6,E,Phosphorous,0.35,0.0,b
+Table 4.6,E,Potassium,2.44,0.0,a
+Table 4.6,E,Sodium,2.63,0.0,c
+Table 4.6,E,Zinc,0.06,0.0,a
+Table 4.7,A,Total Phenolic Content (mg GAE/100g),64.89,3.52,a
+Table 4.7,A,DPPH Radical Scavenging Activity (%),62.82,0.02,b
+Table 4.7,B,Total Phenolic Content (mg GAE/100g),68.53,0.05,b
+Table 4.7,B,DPPH Radical Scavenging Activity (%),60.17,0.03,a
+Table 4.7,C,Total Phenolic Content (mg GAE/100g),79.12,0.07,d
+Table 4.7,C,DPPH Radical Scavenging Activity (%),67.51,0.08,e
+Table 4.7,D,Total Phenolic Content (mg GAE/100g),73.61,0.06,c
+Table 4.7,D,DPPH Radical Scavenging Activity (%),65.51,0.06,d
+Table 4.7,E,Total Phenolic Content (mg GAE/100g),71.42,0.35,c
+Table 4.7,E,DPPH Radical Scavenging Activity (%),63.8,0.06,c
+Table 4.8,A,Phytic acid (mg/100g),11.42,0.06,c
+Table 4.8,A,Oxalate (mg/100g),3.04,0.05,e
+Table 4.8,A,Saponin (mg/100g),0.92,0.03,d
+Table 4.8,B,Phytic acid (mg/100g),9.89,0.03,a
+Table 4.8,B,Oxalate (mg/100g),2.82,0.03,d
+Table 4.8,B,Saponin (mg/100g),0.82,0.03,c
+Table 4.8,C,Phytic acid (mg/100g),10.79,0.63,b
+Table 4.8,C,Oxalate (mg/100g),2.71,0.03,c
+Table 4.8,C,Saponin (mg/100g),0.72,0.04,b
+Table 4.8,D,Phytic acid (mg/100g),9.49,0.08,a
+Table 4.8,D,Oxalate (mg/100g),2.47,0.05,a
+Table 4.8,D,Saponin (mg/100g),0.55,0.03,a
+Table 4.8,E,Phytic acid (mg/100g),9.67,0.05,a
+Table 4.8,E,Oxalate (mg/100g),2.6,0.01,b
+Table 4.8,E,Saponin (mg/100g),0.52,0.01,a

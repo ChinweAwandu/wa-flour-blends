@@ -1,0 +1,41 @@
+ingredient,sample,amount,key
+Wheat flour (g),A,200.0,wheat_flour
+Wheat flour (g),B,180.0,wheat_flour
+Wheat flour (g),C,160.0,wheat_flour
+Wheat flour (g),D,140.0,wheat_flour
+Wheat flour (g),E,120.0,wheat_flour
+Malted pearl millet flour (g),A,0.0,millet_flour
+Malted pearl millet flour (g),B,16.0,millet_flour
+Malted pearl millet flour (g),C,32.0,millet_flour
+Malted pearl millet flour (g),D,48.0,millet_flour
+Malted pearl millet flour (g),E,64.0,millet_flour
+African star apple flour (g),A,0.0,star_apple_flour
+African star apple flour (g),B,4.0,star_apple_flour
+African star apple flour (g),C,8.0,star_apple_flour
+African star apple flour (g),D,12.0,star_apple_flour
+African star apple flour (g),E,16.0,star_apple_flour
+Margarine (g),A,80.0,margarine
+Margarine (g),B,80.0,margarine
+Margarine (g),C,80.0,margarine
+Margarine (g),D,80.0,margarine
+Margarine (g),E,80.0,margarine
+Granulated sugar (g),A,40.0,sugar
+Granulated sugar (g),B,40.0,sugar
+Granulated sugar (g),C,40.0,sugar
+Granulated sugar (g),D,40.0,sugar
+Granulated sugar (g),E,40.0,sugar
+Baking powder (g),A,2.0,baking_powder
+Baking powder (g),B,2.0,baking_powder
+Baking powder (g),C,2.0,baking_powder
+Baking powder (g),D,2.0,baking_powder
+Baking powder (g),E,2.0,baking_powder
+Salt (g),A,1.0,salt
+Salt (g),B,1.0,salt
+Salt (g),C,1.0,salt
+Salt (g),D,1.0,salt
+Salt (g),E,1.0,salt
+Water (mL),A,50.0,water
+Water (mL),B,50.0,water
+Water (mL),C,50.0,water
+Water (mL),D,50.0,water
+Water (mL),E,50.0,water

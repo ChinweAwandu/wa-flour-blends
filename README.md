@@ -16,6 +16,7 @@ python -m flourblend.pipeline    # Stage 1: writes data/processed/
 python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv and reports/figures/
 python -m flourblend.nutrition   # Stage 3: molar ratios, amino acid scores, nutrient density, blends
 python -m flourblend.optimise    # Stage 4: linear programme, Pareto front, weight sweep
+python -m flourblend.dissertation  # Stage 5: the dissertation's biscuits, predicted vs measured
 pytest
 ```
 
@@ -48,8 +49,10 @@ src/flourblend/      the package
   explore.py         Stage 2: PCA, clustering with stability, shortlist
   nutrition.py       Stage 3: reference values, molar ratios, amino acid score, blends
   optimise.py        Stage 4: PuLP model, epsilon-constraint front, weight sweep
-  figures.py         figures for Stages 2 to 4
-data/reference/      hand-written tables: match rules, tagname crosswalk
+  dissertation.py    Stage 5: recipe-based prediction of the dissertation's biscuits
+  figures.py         figures for Stages 2 to 5
+data/reference/      hand-written tables: match rules, tagname crosswalk;
+                     the dissertation's recipe and measured values (read from the thesis file)
 data/raw/            downloads (not committed)
 data/processed/      outputs (not committed)
 reports/figures/     figures written by the code
@@ -92,6 +95,19 @@ wheat, 25% soya, 11.7% cowpea, 3.3% locust bean) more than triples
 quality-adjusted protein (+239.3%) and fibre (+268.2%) against 100% wheat.
 Neither pearl millet nor African star apple is on the front.
 `docs/stage4_decisions.md` has the model, the front and the caveats.
+
+## What Stage 5 found
+
+The dissertation's five biscuits (0 to 40% of wheat replaced by malted pearl
+millet and star apple flour, 4:1) were rebuilt from the table values and the
+thesis recipe, with nothing fitted. Crude fibre agrees: both rise, in the same
+order (measured +32.4%, predicted +38.3% for bran-removed millet, +88.0% for
+whole grain). Phytic acid does not: measured −15.3%, predicted +117.3%, and
+still +14.4% if malting removed every trace of millet phytate. Vitamin C cannot
+be predicted: the control biscuit's ingredients contain none, yet 60.33 mg/100 g
+was measured. A salt mass balance (126.6 mg sodium per 100 g from the salt
+alone, 2.85 reported) shows the mineral table is not on a per-100 g biscuit
+basis. `docs/stage5_decisions.md` gives the reasons and what to re-check.
 
 ## Citation of the data
 
