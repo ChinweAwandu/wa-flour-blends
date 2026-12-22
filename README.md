@@ -17,6 +17,7 @@ python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv a
 python -m flourblend.nutrition   # Stage 3: molar ratios, amino acid scores, nutrient density, blends
 python -m flourblend.optimise    # Stage 4: linear programme, Pareto front, weight sweep
 python -m flourblend.dissertation  # Stage 5: the dissertation's biscuits, predicted vs measured
+python -m flourblend.uncertainty   # Stage 6: constraint sensitivity and Monte Carlo (about 20 min)
 pytest
 ```
 
@@ -50,7 +51,8 @@ src/flourblend/      the package
   nutrition.py       Stage 3: reference values, molar ratios, amino acid score, blends
   optimise.py        Stage 4: PuLP model, epsilon-constraint front, weight sweep
   dissertation.py    Stage 5: recipe-based prediction of the dissertation's biscuits
-  figures.py         figures for Stages 2 to 5
+  uncertainty.py     Stage 6: constraint sensitivity, Monte Carlo on composition (HiGHS)
+  figures.py         figures for Stages 2 to 6
 data/reference/      hand-written tables: match rules, tagname crosswalk;
                      the dissertation's recipe and measured values (read from the thesis file)
 data/raw/            downloads (not committed)
@@ -108,6 +110,19 @@ be predicted: the control biscuit's ingredients contain none, yet 60.33 mg/100 g
 was measured. A salt mass balance (126.6 mg sodium per 100 g from the salt
 alone, 2.85 reported) shows the mineral table is not on a per-100 g biscuit
 basis. `docs/stage5_decisions.md` gives the reasons and what to re-check.
+
+## What Stage 6 found
+
+Changing one constraint at a time (24 settings) never moves wheat off its floor,
+and soya is in the most-supported blend in all 24, cowpea in 22. Its gains over
+wheat stay between +174.2% and +268.3% protein quality and +141.4% and +329.0%
+fibre. Redrawing every composition value 500 times (cultivar spread) brings the
+exact Stage 4 blend back in 57.0% of draws, but the blend held fixed improves
+protein quality and fibre in every draw (median +211.0% and +266.1%). Because
+it sits exactly on the "no worse than wheat" phytate rule, it keeps that rule in
+only 53.6% of draws; blend B, with a margin, keeps it in 90.0%. African star
+apple never enters the blend. `docs/stage6_decisions.md` has the method and
+both spread scenarios.
 
 ## Citation of the data
 

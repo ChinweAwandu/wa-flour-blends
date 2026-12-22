@@ -480,3 +480,131 @@ def validation_figure(predictions, measured, comparison):
         a.text(-0.16, 1.06, letter, transform=a.transAxes, fontweight="bold", fontsize=10, va="bottom")
     fig.tight_layout(h_pad=1.6, w_pad=1.4)
     return fig
+
+
+SENSITIVITY_GROUP_LABEL = {
+    "Stage 4 settings": "Stage 4", "wheat floor": "Wheat floor", "cap on any flour": "Cap, any flour",
+    "cap on high-fat flours": "Cap, oilseeds", "energy band": "Energy band", "phytate cap": "Phytate cap",
+    "locust bean cap": "Cap, locust bean",
+}
+
+
+def _setting_value(row):
+    """The one number that differs from Stage 4, written for a tick label."""
+    if row["group"] == "Stage 4 settings":
+        return "Stage 4 settings"
+    value = row["setting"].split("=")[-1].strip("(),' ")
+    value = value.split(",")[-1].strip(" ()'")
+    label = SENSITIVITY_GROUP_LABEL[row["group"]]
+    if row["group"] in ("phytate cap",):
+        return f"{label}: index ≤ {float(value):g}"
+    return f"{label}: {100 * float(value):g}%"
+
+
+def sensitivity_figure(sens, style=None, names=None):
+    """Stage 6a: blend A under each one-at-a-time change of a constraint."""
+    from .optimise import FLOUR_STYLE, WHEAT
+    from .nutrition import SHORT_NAMES
+    style = style or FLOUR_STYLE
+    names = names or SHORT_NAMES
+    s = sens[sens["feasible"]].reset_index(drop=True)
+    xcols = [col for col in s.columns if col.startswith("A_x_")]
+    flours = [col[4:] for col in xcols if (s[col] >= 0.005).any()]
+    flours = [WHEAT] + [f for f in flours if f != WHEAT]
+    y = np.arange(len(s))[::-1]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.4, 5.4), gridspec_kw={"width_ratios": [1.5, 1], "wspace": 0.12})
+    left = np.zeros(len(s))
+    for f in flours:
+        w = 100 * s[f"A_x_{f}"].to_numpy()
+        ax.barh(y, w, left=left, color=style.get(f, "#999999"), edgecolor="white", linewidth=0.4, height=0.75,
+                label=names[f])
+        left += w
+    ax.set_yticks(y)
+    ax.set_yticklabels([_setting_value(r) for _, r in s.iterrows()])
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Share of blend A (% of dry matter)")
+    ax.set_title("Blend A: soya in all 24 settings, cowpea in 22")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=3, frameon=False, handlelength=1.2,
+              columnspacing=1.0)
+    bx.scatter(s["A_qap_change_pct"], y, marker="o", s=18, color="#0072B2", label="protein quality (QAP)", zorder=3)
+    bx.scatter(s["A_fibre_change_pct"], y, marker="s", s=16, color="#E69F00", label="fibre", zorder=3)
+    base = s.loc[s["group"] == "Stage 4 settings"].iloc[0]
+    for v, colr in ((base["A_qap_change_pct"], "#0072B2"), (base["A_fibre_change_pct"], "#E69F00")):
+        bx.axvline(v, color=colr, lw=0.6, ls=":", zorder=1)
+    bx.set_yticks(y)
+    bx.set_yticklabels([])
+    bx.set_xlabel("Change against 100% wheat flour (%)")
+    bx.set_title("Gains stay large")
+    bx.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=1, frameon=False, handletextpad=0.3)
+    for a in (ax, bx):
+        a.set_ylim(-0.6, len(s) - 0.4)
+    ax.text(-0.02, 1.06, "a", transform=ax.transAxes, fontweight="bold", fontsize=10, ha="right")
+    bx.text(-0.02, 1.06, "b", transform=bx.transAxes, fontweight="bold", fontsize=10, ha="right")
+    return fig
+
+
+def monte_carlo_figure(mc, ref_picks, ids, names, style=None):
+    """Stage 6b: how blend A changes when the table values are redrawn."""
+    from .optimise import FLOUR_STYLE, WHEAT
+    style = style or FLOUR_STYLE
+    scen = ["narrow", "wide"]
+    scen_label = {"narrow": "cultivar spread", "wide": "wide spread"}
+    hatch = {"narrow": None, "wide": "////"}
+    fig, axes = plt.subplots(1, 3, figsize=(6.55, 3.3), gridspec_kw={"width_ratios": [1.35, 1, 1], "wspace": 0.55})
+    # a: how often each flour is in the re-optimised blend A
+    ax = axes[0]
+    ok = mc[mc["feasible"].astype(bool)]
+    flours = [i for i in ids if i != WHEAT and (ok[f"A_x_{i}"] >= 0.01).mean() >= 0.02]
+    freq = {sc: [(ok.loc[ok["scenario"] == sc, f"A_x_{i}"] >= 0.01).mean() * 100 for i in flours] for sc in scen}
+    order = np.argsort(freq["narrow"])
+    flours = [flours[k] for k in order]
+    yy = np.arange(len(flours))
+    for k, sc in enumerate(scen):
+        vals = [freq[sc][o] for o in order]
+        ax.barh(yy + (0.2 if sc == "narrow" else -0.2), vals, height=0.38,
+                color=[style.get(f, "#999999") for f in flours], edgecolor="#333333", linewidth=0.4,
+                hatch=hatch[sc], label=scen_label[sc])
+    in_stage4 = set(i for i, v in ref_picks["A"].items() if v >= 0.01 and i != WHEAT)
+    ax.set_yticks(yy)
+    ax.set_yticklabels([names[f] + (" *" if f in in_stage4 else "") for f in flours])
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Draws with the flour in blend A (%)")
+    ax.set_title("Soya stays in; the rest varies")
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(facecolor="white", edgecolor="#333333", hatch=hatch[s_], label=scen_label[s_]) for s_ in scen],
+              loc="lower right", frameon=False, handlelength=1.4)
+    # b: how far the re-optimised blend A moves from the Stage 4 blend A
+    bx = axes[1]
+    for sc, ls in (("narrow", "-"), ("wide", "--")):
+        d = np.sort(100 * ok.loc[ok["scenario"] == sc, "A_distance_from_stage4"].to_numpy())
+        bx.step(d, np.arange(1, len(d) + 1) / len(d) * 100, where="post", color="#333333", ls=ls, lw=1.2,
+                label=scen_label[sc])
+    bx.axvline(5, color=GREY, lw=0.6, ls=":")
+    med = {sc: 100 * ok.loc[ok["scenario"] == sc, "A_distance_from_stage4"].median() for sc in scen}
+    bx.set_xlabel("Blend A that differs\nfrom Stage 4's (%)")
+    bx.set_ylabel("Draws (cumulative %)")
+    bx.set_title(f"Median change {med['narrow']:.0f}% / {med['wide']:.0f}%")
+    bx.set_ylim(0, 102)
+    bx.legend(["cultivar", "wide"], loc="lower right", bbox_to_anchor=(1.04, 0.0), frameon=False, handlelength=1.6)
+    # c: the gain of the Stage 4 blend A itself, with redrawn values
+    cx = axes[2]
+    data, pos, cols = [], [], []
+    for k, (metric, colr) in enumerate((("fixedA_qap_change_pct", "#8C8C8C"), ("fixedA_fibre_change_pct", "#C8C8C8"))):
+        for j, sc in enumerate(scen):
+            data.append(mc.loc[mc["scenario"] == sc, metric].to_numpy())
+            pos.append(k * 2.6 + j)
+            cols.append(colr)
+    parts = cx.boxplot(data, positions=pos, widths=0.7, patch_artist=True, showfliers=False, whis=(5, 95),
+                       medianprops={"color": "black", "lw": 1})
+    for patch, colr, j in zip(parts["boxes"], cols, [0, 1, 0, 1]):
+        patch.set_facecolor(colr)
+        patch.set_alpha(0.85)
+        patch.set_hatch(hatch[scen[j]])
+    cx.axhline(0, color=GREY, lw=0.6)
+    cx.set_xticks([0.5, 3.1])
+    cx.set_xticklabels(["protein\nquality", "fibre"])
+    cx.set_ylabel("Change against wheat flour (%)")
+    cx.set_title("Stage 4 blend A: gains hold")
+    for letter, a in zip("abc", axes):
+        a.text(-0.02, 1.08, letter, transform=a.transAxes, fontweight="bold", fontsize=10, ha="right")
+    return fig
