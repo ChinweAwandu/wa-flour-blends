@@ -21,6 +21,7 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(dl, "RAW", raw)
     monkeypatch.setattr(dl, "MANIFEST", manifest)
     monkeypatch.setattr(dl, "SOURCES", sources)
+    monkeypatch.setattr(dl, "WAIT_S", 0)
     return raw, manifest, content
 
 
@@ -37,7 +38,7 @@ def test_fresh_clone_gets_the_recorded_file_and_keeps_its_date(sandbox, monkeypa
 def test_a_replaced_source_stops_the_download(sandbox, monkeypatch):
     raw, manifest, _ = sandbox
     monkeypatch.setattr(dl, "_fetch", lambda url: (b"PK new bytes from the server", "today"))
-    with pytest.raises(RuntimeError, match="source was replaced"):
+    with pytest.raises(RuntimeError, match="or the source was replaced"):
         dl.download_all()
     assert not (raw / "demo.xlsx").exists()
 
@@ -56,3 +57,20 @@ def test_force_records_a_new_download(sandbox, monkeypatch):
     entry = json.loads(manifest.read_text())["demo"]
     assert entry["sha256"] == hashlib.sha256(new).hexdigest()
     assert entry["downloaded_utc"] != "2026-12-16T14:50:13+00:00"
+
+
+def test_a_stale_copy_from_the_server_is_fetched_again(sandbox, monkeypatch):
+    """USDA's server once answered with an incomplete zip and the right file on the next request."""
+    raw, manifest, content = sandbox
+    answers = iter([(b"PK stale incomplete copy", "old date"), (content, "today")])
+    monkeypatch.setattr(dl, "_fetch", lambda url: next(answers))
+    dl.download_all()
+    assert (raw / "demo.xlsx").read_bytes() == content
+
+
+def test_a_replaced_source_is_tried_attempts_times(sandbox, monkeypatch):
+    calls = []
+    monkeypatch.setattr(dl, "_fetch", lambda url: calls.append(url) or (b"PK new bytes", "today"))
+    with pytest.raises(RuntimeError):
+        dl.download_all()
+    assert len(calls) == dl.ATTEMPTS
