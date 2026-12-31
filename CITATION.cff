@@ -1,7 +1,7 @@
 # Zenodo reads this file when a GitHub release is made, and GitHub shows it as
 # "Cite this repository". After the first release, add the DOI Zenodo assigns
 # (doi: 10.5281/zenodo.NNNNNNN) and the repository address (repository-code).
-cff-version: 1.2.0
+cff-version: 1.0.0
 repository-code: "https://github.com/ChinweAwandu/wa-flour-blends"
 message: "If you use this software, please cite it as below."
 type: software

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flourblend"
-version = "0.9.0"
+version = "1.0.0"
 description = "Composition data pipeline and blend optimisation for West African composite flours"
 readme = "README.md"
 license = { file = "LICENSE" }
