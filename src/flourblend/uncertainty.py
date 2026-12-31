@@ -502,7 +502,12 @@ if __name__ == "__main__":
     from . import figures
     from .config import ROOT
 
-    R = run()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Stage 6: constraint sensitivity and Monte Carlo")
+    parser.add_argument("--draws", type=int, default=N_DRAWS, help=f"draws per spread scenario (default {N_DRAWS})")
+    args = parser.parse_args()
+    R = run(n_draws=args.draws)
     write_tables(R)
     figures.style()
     figure_dir = ROOT / "reports" / "figures"

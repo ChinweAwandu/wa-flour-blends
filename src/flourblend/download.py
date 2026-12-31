@@ -30,12 +30,21 @@ def _fetch(url):
 
 
 def download_all(force=False):
-    """Download every source that is not already on disk. Returns the manifest."""
+    """Download every source that is not already on disk. Returns the manifest.
+
+    A source already in SOURCES.json is a promise about its exact bytes. On a fresh
+    clone (manifest present, files absent) the file is fetched again and must match
+    the recorded checksum, or the download stops: if FAO or USDA has replaced the
+    file, the results would change, and that has to be a visible decision, not a
+    silent one. Only force=True (or a source not yet in the manifest) records a new
+    download.
+    """
     RAW.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     for key, source in SOURCES.items():
         path = RAW / source["file"]
-        if path.exists() and key in manifest and not force:
+        recorded = manifest.get(key) if not force else None
+        if recorded and path.exists():
             continue  # keep the original download date
         data, last_modified = _fetch(source["url"])
         # xlsx and zip files both start with "PK"; a PDF starts with "%PDF".
@@ -43,6 +52,15 @@ def download_all(force=False):
         expected = b"%PDF" if source["file"].lower().endswith(".pdf") else b"PK"
         if not data.startswith(expected):
             raise RuntimeError(f"{source['url']} did not return the expected file type")
+        digest = hashlib.sha256(data).hexdigest()
+        if recorded:
+            if digest != recorded["sha256"]:
+                raise RuntimeError(
+                    f"{source['url']} now differs from the file recorded on {recorded['downloaded_utc']} "
+                    f"(sha256 {digest[:12]}... instead of {recorded['sha256'][:12]}...). The source was replaced. "
+                    "Run python -m flourblend.download --force only if you mean to rebuild on the new file.")
+            path.write_bytes(data)
+            continue  # same bytes as recorded: keep the original entry and date
         path.write_bytes(data)
         manifest[key] = {
             "title": source["title"],
@@ -50,7 +68,7 @@ def download_all(force=False):
             "url": source["url"],
             "file": source["file"],
             "bytes": len(data),
-            "sha256": hashlib.sha256(data).hexdigest(),
+            "sha256": digest,
             "downloaded_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "server_last_modified": last_modified,
         }
@@ -73,5 +91,7 @@ def verify_raw():
 
 
 if __name__ == "__main__":
-    for key, entry in download_all().items():
+    import sys
+
+    for key, entry in download_all(force="--force" in sys.argv).items():
         print(f"{key}: {entry['file']}  {entry['bytes']:,} bytes  downloaded {entry['downloaded_utc']}")

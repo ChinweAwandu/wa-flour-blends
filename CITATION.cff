@@ -1,0 +1,51 @@
+# Zenodo reads this file when a GitHub release is made, and GitHub shows it as
+# "Cite this repository". After the first release, add the DOI Zenodo assigns
+# (doi: 10.5281/zenodo.NNNNNNN) and the repository address (repository-code).
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "flourblend: West African composite flours from public food composition data"
+abstract: >-
+  A reproducible pipeline that harmonises the FAO/INFOODS Food Composition Table
+  for Western Africa (2019) with USDA FoodData Central, screens indigenous West
+  African flours for protein quality, dietary fibre and phytate-limited iron and
+  zinc bioavailability, finds wheat-based composite flour blends on a Pareto
+  front with linear programming, validates the composition model against a
+  measured biscuit study, and quantifies how robust the chosen blends are to the
+  constraints and to uncertainty in the composition values.
+authors:
+  - family-names: Awandu
+    given-names: Chinwendu Favour
+version: 0.9.0
+license: MIT
+keywords:
+  - food composition
+  - composite flour
+  - wheat substitution
+  - West Africa
+  - protein quality
+  - phytate
+  - linear programming
+  - reproducible research
+references:
+  - type: database
+    title: "FAO/INFOODS Food Composition Table for Western Africa (2019)"
+    authors:
+      - name: "FAO/INFOODS"
+    year: 2020
+    url: "https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/"
+    notes: "Excel datasheets WAFCT_2019.xlsx; file, checksum and download date in data/raw/SOURCES.json"
+  - type: database
+    title: "FoodData Central (SR Legacy, April 2018; Foundation Foods, October 2026)"
+    authors:
+      - name: "U.S. Department of Agriculture, Agricultural Research Service"
+    url: "https://fdc.nal.usda.gov/"
+  - type: thesis
+    title: "Functional and nutritional properties of wheat biscuit enriched with malted pearl millet (Pennisetum glaucum) and African star apple pulp flour (Chrysophyllum albidum)"
+    authors:
+      - family-names: Awandu
+        given-names: Chinwendu Favour
+    year: 2026
+    thesis-type: "B.Sc. dissertation"
+    institution:
+      name: "Bowen University"

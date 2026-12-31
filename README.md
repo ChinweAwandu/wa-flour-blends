@@ -3,23 +3,60 @@
 Which indigenous West African flours can partly replace wheat to improve protein
 quality, fibre and bioavailable iron and zinc, while the blend can still be baked?
 
-This repository answers that from public food composition data. It is being built
-in stages. **Stages 1 to 4 (data pipeline, exploration, nutrition science layer, optimisation) are done. Stages 5 to 8 are not started.**
+This repository answers that from public food composition data. It was built in
+stages, each with a decisions file in `docs/`. **Stages 1 to 7 are done; the
+write-up (Stage 8) is next.** Version 0.9.0; version 1.0.0 will be released with
+the report and archived on Zenodo with a DOI.
 
-## Run
+## Quick start
+
+Python 3.13 (any 3.10 or later should work; the results were made with 3.13.18).
 
 ```bash
-pip install -r requirements-lock.txt   # the exact versions behind every result
-pip install -e ".[dev]"
-python -m flourblend.download    # fetches the sources, writes data/raw/SOURCES.json
-python -m flourblend.pipeline    # Stage 1: writes data/processed/
-python -m flourblend.explore     # Stage 2: writes data/processed/stage2_*.csv and reports/figures/
-python -m flourblend.nutrition   # Stage 3: molar ratios, amino acid scores, nutrient density, blends
-python -m flourblend.optimise    # Stage 4: linear programme, Pareto front, weight sweep
+python -m venv .venv
+# activate it: source .venv/bin/activate   (Windows: .venv\Scripts\activate)
+pip install -r requirements-lock.txt     # the exact versions behind every result
+pip install --no-deps -e .
+python -m flourblend.reproduce           # downloads, checks, rebuilds every table and figure (about 25 min)
+python -m pytest                         # 73 tests
+streamlit run app/streamlit_app.py       # the blend explorer
+```
+
+`python -m flourblend.reproduce --quick` does the same with a 20-draw Monte
+Carlo (a few minutes). Each stage can also be run on its own:
+
+```bash
+python -m flourblend.download      # fetches the sources, checks them against data/raw/SOURCES.json
+python -m flourblend.pipeline      # Stage 1: writes data/processed/
+python -m flourblend.explore       # Stage 2: PCA, clustering, shortlist
+python -m flourblend.nutrition     # Stage 3: molar ratios, amino acid scores, nutrient density, blends
+python -m flourblend.optimise      # Stage 4: linear programme, Pareto front, weight sweep
 python -m flourblend.dissertation  # Stage 5: the dissertation's biscuits, predicted vs measured
 python -m flourblend.uncertainty   # Stage 6: constraint sensitivity and Monte Carlo (about 20 min)
-pytest
 ```
+
+**Same bytes or a clear stop.** On a fresh clone the raw files are downloaded
+and must match the SHA-256 checksums recorded in `data/raw/SOURCES.json`. If FAO
+or USDA has replaced a file, the download stops and says so instead of silently
+producing different numbers. `python -m flourblend.download --force` rebuilds on
+the new file deliberately.
+
+## The blend explorer
+
+`app/streamlit_app.py` puts the Stage 4 model behind sliders: choose the flours,
+the wheat floor, the share caps, the energy band, the phytate cap and how much
+protein quality, fibre and low phytate matter to you. It traces the Pareto front
+with the same code as the analysis and shows the best blend for your priorities
+against 100% wheat flour. A second tab checks any blend you type in, for example
+a formulation from the laboratory. With equal priorities and the full grid it
+returns Stage 4's blend B, which the tests check.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: it installs the
+locked versions, downloads and checks the sources (cached between runs),
+rebuilds everything with the quick Monte Carlo, runs the tests and keeps the
+rebuilt figures as a downloadable artefact.
 
 ## Data sources
 
@@ -31,8 +68,8 @@ pytest
 | USDA SR Legacy ASCII files | 2018 | USDA's own INFOODS tagnames and scientific names |
 
 URLs, download date and checksums are in `data/raw/SOURCES.json`.
-The raw files and the processed tables are not committed (see `.gitignore`);
-both are rebuilt by the two commands above.
+The raw files and the processed tables are not committed (see `.gitignore` and
+the licence note below); `python -m flourblend.reproduce` rebuilds both.
 
 ## Layout
 
@@ -53,6 +90,8 @@ src/flourblend/      the package
   dissertation.py    Stage 5: recipe-based prediction of the dissertation's biscuits
   uncertainty.py     Stage 6: constraint sensitivity, Monte Carlo on composition (HiGHS)
   figures.py         figures for Stages 2 to 6
+  reproduce.py       one command for every stage (Stage 7)
+app/                 Streamlit blend explorer
 data/reference/      hand-written tables: match rules, tagname crosswalk;
                      the dissertation's recipe and measured values (read from the thesis file)
 data/raw/            downloads (not committed)
@@ -60,6 +99,9 @@ data/processed/      outputs (not committed)
 reports/figures/     figures written by the code
 tests/               pytest
 docs/                one decisions file per stage
+.github/workflows/   continuous integration
+CITATION.cff         how to cite this software (read by GitHub and Zenodo)
+LICENSE              MIT for the code; the data keep their own terms
 ```
 
 ## What Stage 1 produces
@@ -123,6 +165,21 @@ it sits exactly on the "no worse than wheat" phytate rule, it keeps that rule in
 only 53.6% of draws; blend B, with a margin, keeps it in 90.0%. African star
 apple never enters the blend. `docs/stage6_decisions.md` has the method and
 both spread scenarios.
+
+## Licence and data terms
+
+The code and documentation are under the MIT licence (`LICENSE`). The data are
+not: the FAO/INFOODS table may be reused for research and non-commercial purposes
+with acknowledgement, and tables and figures derived from it carry that
+condition; USDA FoodData Central is in the public domain. That is why the raw
+files and processed tables are rebuilt by the code instead of being committed.
+`data/reference/dissertation_*.csv` hold measured values from Awandu (2026); remove
+them before publishing if the dissertation is under embargo.
+
+## How to cite
+
+Use GitHub's "Cite this repository" button or `CITATION.cff`. After the first
+release the Zenodo DOI will be added there and here.
 
 ## Citation of the data
 

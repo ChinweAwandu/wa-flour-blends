@@ -8,3 +8,5 @@ matplotlib==3.11.2
 openpyxl==3.1.5
 pulp==2.9.0
 pytest==9.1.1
+# the blend explorer (app/) only
+streamlit==1.69.0
