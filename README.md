@@ -122,6 +122,14 @@ and tuber tissue. Only a two-group split of the foods is stable under
 resampling. Fifteen species are shortlisted, three per food category, by a
 written rule. `docs/stage2_decisions.md` gives the rule and what it costs.
 
+![Principal components of 157 candidate foods on 18 nutrients (dry matter).](reports/figures/stage2_pca.png)
+
+*Principal components of 157 candidate foods on 18 nutrients (dry matter).*
+
+![Clusters of the candidate foods and their stability under resampling.](reports/figures/stage2_clusters.png)
+
+*Clusters of the candidate foods and their stability under resampling.*
+
 ## What Stage 3 found
 
 Lysine limits every cereal, and the oilseeds are short of it too; only pulses
@@ -130,6 +138,14 @@ of the blend). The flours that most improve phytate:zinc and phytate:iron (melon
 seeds, fermented locust bean) add little to protein quality. That conflict is what
 Stage 4 has to resolve. Every reference value and its source is in
 `docs/stage3_decisions.md`.
+
+![Shortlisted flours against wheat: amino acid score, phytate ratios and nutrient density.](reports/figures/stage3_food_profiles.png)
+
+*Shortlisted flours against wheat: amino acid score, phytate ratios and nutrient density.*
+
+![Amino acid score of wheat and three other cereals as each legume or oilseed flour is blended in.](reports/figures/stage3_blend_amino_acid_score.png)
+
+*Amino acid score of wheat and three other cereals as each legume or oilseed flour is blended in.*
 
 ## What Stage 4 found
 
@@ -141,6 +157,14 @@ wheat, 25% soya, 11.7% cowpea, 3.3% locust bean) more than triples
 quality-adjusted protein (+239.3%) and fibre (+268.2%) against 100% wheat.
 Neither pearl millet nor African star apple is on the front.
 `docs/stage4_decisions.md` has the model, the front and the caveats.
+
+![The 255 Pareto-optimal blends: protein quality, fibre and phytate index.](reports/figures/stage4_pareto_front.png)
+
+*The 255 Pareto-optimal blends: protein quality, fibre and phytate index.*
+
+![Which blend wins for each weighting of the three objectives.](reports/figures/stage4_weight_map.png)
+
+*Which blend wins for each weighting of the three objectives.*
 
 ## What Stage 5 found
 
@@ -155,6 +179,10 @@ was measured. A salt mass balance (126.6 mg sodium per 100 g from the salt
 alone, 2.85 reported) shows the mineral table is not on a per-100 g biscuit
 basis. `docs/stage5_decisions.md` gives the reasons and what to re-check.
 
+![Validation: the dissertation's measured biscuits against the table-based prediction.](reports/figures/stage5_validation.png)
+
+*Validation: the dissertation's measured biscuits against the table-based prediction.*
+
 ## What Stage 6 found
 
 Changing one constraint at a time (24 settings) never moves wheat off its floor,
@@ -167,6 +195,14 @@ it sits exactly on the "no worse than wheat" phytate rule, it keeps that rule in
 only 53.6% of draws; blend B, with a margin, keeps it in 90.0%. African star
 apple never enters the blend. `docs/stage6_decisions.md` has the method and
 both spread scenarios.
+
+![Blend A under 24 one-at-a-time changes of the constraints.](reports/figures/stage6_constraint_sensitivity.png)
+
+*Blend A under 24 one-at-a-time changes of the constraints.*
+
+![Monte Carlo on the composition values: 500 draws at each of two spreads.](reports/figures/stage6_monte_carlo.png)
+
+*Monte Carlo on the composition values: 500 draws at each of two spreads.*
 
 ## Licence and data terms
 
