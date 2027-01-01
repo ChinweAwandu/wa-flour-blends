@@ -1,12 +1,14 @@
 # wa-flour-blends
 
+[![DOI](https://zenodo.org/badge/github/1520002199.svg)](https://doi.org/10.5281/zenodo.25854041)
+
 Which indigenous West African flours can partly replace wheat to improve protein
 quality, fibre and bioavailable iron and zinc, while the blend can still be baked?
 
 This repository answers that from public food composition data. It was built in
-stages, each with a decisions file in `docs/`. **Stages 1 to 7 are done; the
-write-up (Stage 8) is next.** Version 0.9.0; version 1.0.0 will be released with
-the report and archived on Zenodo with a DOI.
+stages, each with a decisions file in `docs/`. **Stages 1 to 7 are done and
+archived on Zenodo as version 1.0.0; the write-up (Stage 8) is next** and will be
+released as version 1.1.0.
 
 ## Quick start
 
@@ -178,8 +180,13 @@ them before publishing if the dissertation is under embargo.
 
 ## How to cite
 
-Use GitHub's "Cite this repository" button or `CITATION.cff`. After the first
-release the Zenodo DOI will be added there and here.
+Awandu, C. F. (2026). *flourblend: West African composite flours from public food
+composition data* (Version 1.0.0) [Software]. Zenodo.
+https://doi.org/10.5281/zenodo.25854042
+
+To cite the project whatever the version, use the concept DOI
+[10.5281/zenodo.25854041](https://doi.org/10.5281/zenodo.25854041), which always resolves
+to the latest release. GitHub's "Cite this repository" button reads `CITATION.cff`.
 
 ## Citation of the data
 
